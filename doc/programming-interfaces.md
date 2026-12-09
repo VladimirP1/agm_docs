@@ -50,10 +50,11 @@ Firmware changes from the stock bridge:
   the ROM USB-Serial-JTAG download port.
 
 Host side (OpenOCD with the CMSIS-DAP driver). The tested build is
-**v0.12.0-esp32-20251215**; the older **20240318** build fails on this bridge during the
-large configuration scan with `error submitting USB read: Input/Output Error` followed by
-`CMSIS-DAP command CMD_INFO failed`. Use the tested build, and reset/replug the bridge if
-CMD_INFO still fails:
+**v0.12.0-esp32-20251215**; its init/scan_chain and SVF playback work. A field log from the
+older **20240318** build showed `error submitting USB read: Input/Output Error` followed by
+`CMSIS-DAP command CMD_INFO failed` after a failed large TCL run; that was not reproduced as
+a build-specific failure. Use the tested build for reproducibility, and reset/replug the
+bridge if CMD_INFO appears:
 
 ```sh
 openocd -f openocd_dap_jtag.cfg \
@@ -77,10 +78,18 @@ python3 tools/prg2tcl.py design_sram.prg design_sram.tcl
 python3 tools/prg2tcl.py design_master.prg design_master.tcl
 ```
 
-Large scripts take tens of seconds: a 4.4 Mbit SRAM configuration plus OpenOCD TCL overhead
-needs roughly 20–60 s on this bridge. Allow at least 120 s; a 20 s timeout kills a healthy
-run. If the adapter reports `CMD_INFO failed` or USB I/O errors, use the tested OpenOCD build
-above and reset/replug the bridge.
+**Use SVF for multi-Mbit configuration.** The `prg2tcl` + `source` path is for small command
+sequences; a 4.4 Mbit single `drscan` did not finish within 130 s on the tested build. The
+SVF player is the correct path and completed the blink image in 6.2 s:
+
+```sh
+# add -svf to the bitgen sram line in af_run.tcl, then run af --batch
+openocd -f openocd_dap_jtag.cfg \
+  -c "init" -c "svf design_sram.svf" -c "shutdown"
+```
+
+If the adapter reports `CMD_INFO failed` or USB I/O errors, reset/replug the bridge and use
+the tested OpenOCD build above. Do not wrap a large configuration in a short (20 s) timeout.
 
 Verified:
 

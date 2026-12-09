@@ -96,10 +96,11 @@ openocd -f ../tools/openocd_dap_jtag.cfg \
 ```
 
 `tools/openocd_dap_jtag.cfg` is init-only and targets the ESP32-S3 CMSIS-DAP bridge; adapt
-`vid_pid` for your probe. Use the tested esp32 OpenOCD build `v0.12.0-esp32-20251215`; older
-esp32 builds fail `CMD_INFO` on large scans. The 4.4 Mbit TCL playback needs roughly 20–60 s,
-so allow at least 120 s. See `doc/ag16kl144a-quartus-flow.md` for pin reservations,
-remote-update IP, and programming details.
+`vid_pid` for your probe. Use the tested esp32 OpenOCD build
+`v0.12.0-esp32-20251215`. For multi-Mbit configuration use the SVF path
+(`-c "svf design_sram.svf"`), not `source`-ing the generated TCL; the TCL path can take
+minutes or hang. See `doc/ag16kl144a-quartus-flow.md` for pin reservations, remote-update
+IP, and programming details.
 
 ## Programming interfaces (tested)
 
