@@ -110,23 +110,24 @@ missing clock is not a pass.
 
 ## 5. Programming
 
-The `.prg` scripts are af-driver scripts; convert them to OpenOCD TCL for a CMSIS-DAP JTAG
-probe:
-
-```sh
-python3 tools/prg2tcl.py design_sram.prg design_sram.tcl
-python3 tools/prg2tcl.py design_master.prg design_master.tcl
-```
-
-Then play with the ESP32-S3 CMSIS-DAP JTAG configuration (see `openocd_dap_jtag.cfg`):
+SRAM configuration: generate an SVF by adding `-svf` to the `bitgen sram` line in
+`af_run.tcl` before `af --batch`, then use OpenOCD's SVF player:
 
 ```sh
 openocd -f openocd_dap_jtag.cfg \
-  -c "init" -c "source design_sram.tcl" -c "shutdown"
+  -c "init" -c "svf design_sram.svf" -c "shutdown"
 ```
 
-- SRAM script = volatile configuration.
-- Master script = SPI flash image at offset 0.
+SPI-flash and MCU page scripts are page-sized; convert and `source` them:
+
+```sh
+python3 tools/prg2tcl.py design_master.prg design_master.tcl
+openocd -f openocd_dap_jtag.cfg \
+  -c "init" -c "source design_master.tcl" -c "shutdown"
+```
+
+- SRAM configuration = SVF playback.
+- Master script = SPI-flash image at offset 0 (TCL page script).
 - MCU images use a separate script at offset `0x60000` (see `boot-rom.md`).
 - `3f7` reconfigures from flash but does not replace a cold boot when testing a
   header-selected image.

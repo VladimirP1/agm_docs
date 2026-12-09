@@ -24,7 +24,7 @@ AG10KL144H board used during the measurements; pin numbers are AGM package pins.
 | `pll_verify/` | MCU clocked from a generated PLL (50 → 100 MHz) |
 | `pll_fw/` | firmware for the PLL example |
 | `ruip_verify/` | remote-update A/B images (`altremote_update` → `alta_remote`) |
-| `tools/` | `prg2tcl.py`, `svfplay.py`, OpenOCD configs, experiment scripts |
+| `tools/` | `prg2tcl.py`, OpenOCD configs, experiment scripts |
 | `doc/rom_uart.py` | host implementation of the boot-ROM UART protocol |
 
 Generated files (`.qsf`, `.qpf`, `af_*.tcl`, netlists, bitstreams, `.img`, `.elf`, playback
@@ -38,10 +38,10 @@ commands below.
   `EP4CE15F23C8`.
 - **Python 3** for host tools; `pyserial` for `doc/rom_uart.py` CLI.
 - **arm-none-eabi-gcc** for MCU firmware.
-- **OpenOCD 0.12+** with the `cmsis-dap` driver for JTAG/SWD (tested ESP32-S3 bridge build:
-  `v0.12.0-esp32-20251215`; the 20240318 build fails `CMD_INFO` on large scans), or the AGM
-  download cable for `af --prg`.
-- Optional: `pyftdi` for `tools/svfplay.py` over FT232H.
+- **OpenOCD 0.12+** with the `cmsis-dap` driver (tested ESP32-S3 bridge build
+  `v0.12.0-esp32-20251215`).
+- **ESP32-S3** with esp-usb-bridge CMSIS-DAP JTAG for FPGA configuration, and a **Pico
+  Debugprobe** CMSIS-DAP for MCU SWD.
 
 The flow does not assume fixed install paths. Point it at your copies:
 
@@ -81,32 +81,23 @@ Outputs: `blink.bin`, `blink_sram.prg` (volatile configuration), `blink_master.p
 (SPI-flash image). Check the Supra timing in the batch log and `alta_db/`; the route, not the
 Cyclone reference fit, is the timing authority.
 
-Program over the AGM cable:
+Generate the SRAM SVF (add `-svf` to the `bitgen sram` line in `af_run.tcl`, then run
+`af --batch`) and program it:
 
 ```sh
-af --prg blink_sram.prg
-```
-
-Or convert the script and use any CMSIS-DAP JTAG probe:
-
-```sh
-python3 ../tools/prg2tcl.py blink_sram.prg blink_sram.tcl
 openocd -f ../tools/openocd_dap_jtag.cfg \
-  -c "init" -c "source blink_sram.tcl" -c "shutdown"
+  -c "init" -c "svf blink_sram.svf" -c "shutdown"
 ```
 
 `tools/openocd_dap_jtag.cfg` is init-only and targets the ESP32-S3 CMSIS-DAP bridge; adapt
-`vid_pid` for your probe. Use the tested esp32 OpenOCD build
-`v0.12.0-esp32-20251215`. For multi-Mbit configuration use the SVF path
-(`-c "svf design_sram.svf"`), not `source`-ing the generated TCL; the TCL path can take
-minutes or hang. See `doc/ag16kl144a-quartus-flow.md` for pin reservations, remote-update
-IP, and programming details.
+`vid_pid` for your probe. Use the tested OpenOCD `v0.12.0-esp32-20251215`. Do not `source` a
+converted TCL for the 4.4 Mbit SRAM image; use the SVF. See
+`doc/ag16kl144a-quartus-flow.md` for pin reservations, remote-update IP, and details.
 
 ## Programming interfaces (tested)
 
-- **FPGA JTAG**: the vendor AGM USB download cable via `af --prg ...` (vendor path; not
-  hardware-tested in this workspace), or an ESP32-S3 running esp-usb-bridge in CMSIS-DAP
-  JTAG mode (OpenOCD `cmsis-dap`, 30 MHz, `prg2tcl` playback; verified).
+- **FPGA JTAG**: ESP32-S3 esp-usb-bridge CMSIS-DAP JTAG; SRAM via `svf design_sram.svf`,
+  flash/MCU images via `prg2tcl` page scripts; tested OpenOCD `v0.12.0-esp32-20251215`.
 - **MCU SWD**: Raspberry Pi Debugprobe (CMSIS-DAP) with `tools/openocd_pico_swd.cfg`.
 
 Only these paths were verified; see `doc/programming-interfaces.md` for wiring, firmware
