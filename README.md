@@ -98,6 +98,16 @@ openocd -f ../tools/openocd_dap_jtag.cfg \
 probe. See `doc/ag16kl144a-quartus-flow.md` for pin reservations, remote-update IP, and
 programming details.
 
+## Programming interfaces (tested)
+
+- **FPGA JTAG**: the vendor AGM USB download cable via `af --prg ...` (vendor path; not
+  hardware-tested in this workspace), or an ESP32-S3 running esp-usb-bridge in CMSIS-DAP
+  JTAG mode (OpenOCD `cmsis-dap`, 30 MHz, `prg2tcl` playback; verified).
+- **MCU SWD**: Raspberry Pi Debugprobe (CMSIS-DAP) with `tools/openocd_pico_swd.cfg`.
+
+Only these paths were verified; see `doc/programming-interfaces.md` for wiring, firmware
+configuration, and commands.
+
 ## MCU example (hard Cortex-M3)
 
 The FPGA side instantiates `alta_mcu_m3` with `FLASH_BIAS=0x060000`, `CLK_FREQ=50`, an AHB
