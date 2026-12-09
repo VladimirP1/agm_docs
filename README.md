@@ -42,6 +42,8 @@ commands below.
   `v0.12.0-esp32-20251215`).
 - **ESP32-S3** with esp-usb-bridge CMSIS-DAP JTAG for FPGA configuration, and a **Pico
   Debugprobe** CMSIS-DAP for MCU SWD.
+- Optional vendor path: **AGM USB download cable** for `af --prg` (reported working; not
+  hardware-tested in this workspace).
 
 The flow does not assume fixed install paths. Point it at your copies:
 
@@ -81,8 +83,11 @@ Outputs: `blink.bin`, `blink_sram.prg` (volatile configuration), `blink_master.p
 (SPI-flash image). Check the Supra timing in the batch log and `alta_db/`; the route, not the
 Cyclone reference fit, is the timing authority.
 
-Generate the SRAM SVF (add `-svf` to the `bitgen sram` line in `af_run.tcl`, then run
-`af --batch`) and program it:
+Vendor cable path: `af --prg blink_sram.prg` for SRAM, or `af --prg blink_master.prg` for
+the flash image.
+
+For the ESP32-S3 CMSIS-DAP probe, generate the SRAM SVF (add `-svf` to the `bitgen sram`
+line in `af_run.tcl`, then run `af --batch`) and program it:
 
 ```sh
 openocd -f ../tools/openocd_dap_jtag.cfg \
@@ -94,8 +99,10 @@ openocd -f ../tools/openocd_dap_jtag.cfg \
 converted TCL for the 4.4 Mbit SRAM image; use the SVF. See
 `doc/ag16kl144a-quartus-flow.md` for pin reservations, remote-update IP, and details.
 
-## Programming interfaces (tested)
+## Programming interfaces
 
+- **FPGA JTAG (vendor path)**: AGM USB download cable via `af --prg ...` (reported working;
+  not hardware-tested in this workspace).
 - **FPGA JTAG**: ESP32-S3 esp-usb-bridge CMSIS-DAP JTAG; SRAM via `svf design_sram.svf`,
   flash/MCU images via `prg2tcl` page scripts; tested OpenOCD `v0.12.0-esp32-20251215`.
 - **MCU SWD**: Raspberry Pi Debugprobe (CMSIS-DAP) with `tools/openocd_pico_swd.cfg`.

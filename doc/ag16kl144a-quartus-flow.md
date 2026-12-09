@@ -110,8 +110,11 @@ missing clock is not a pass.
 
 ## 5. Programming
 
-SRAM configuration: generate an SVF by adding `-svf` to the `bitgen sram` line in
-`af_run.tcl` before `af --batch`, then use OpenOCD's SVF player:
+Vendor cable path: `af --prg design_sram.prg` for SRAM or `af --prg design_master.prg` for
+the flash image (reported working; not hardware-tested in this workspace).
+
+For the ESP32-S3 CMSIS-DAP probe, generate an SVF by adding `-svf` to the `bitgen sram` line
+in `af_run.tcl` before `af --batch`, then use OpenOCD's SVF player:
 
 ```sh
 openocd -f openocd_dap_jtag.cfg \

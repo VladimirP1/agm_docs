@@ -1,8 +1,32 @@
 # Programming interfaces
 
-Only the paths verified on this board are documented.
+The ESP32-S3 CMSIS-DAP JTAG and Pico CMSIS-DAP SWD paths were verified in this workspace.
+The AGM USB download-cable path is the vendor-supported flow (reported working; no AGM cable
+was connected during this workspace's verification runs).
 
-## 1. FPGA configuration over JTAG — ESP32-S3 CMSIS-DAP
+## 1. AGM USB download cable (`af --prg`) — vendor path
+
+The vendor's USB download cable, used by the `af` tool's own USB driver. The archived vendor
+docs call it the "download cable" / "downloader cable"; no precise product name is given.
+Status: vendor-supported path, reported working, not hardware-tested in this workspace.
+
+```sh
+# volatile SRAM configuration
+af --prg design_sram.prg
+
+# SPI-flash image at offset 0
+af --prg design_master.prg
+```
+
+MCU images use a script generated at the image offset:
+
+```sh
+af -x 'load_architect -no_work -no_route -type AG16KL144A 1 1 1000 1000;
+       generate_programming_file {app.img} -offset 393216 -prg {app_mcu.prg}'
+af --prg app_mcu.prg
+```
+
+## 2. FPGA configuration over JTAG — ESP32-S3 CMSIS-DAP
 
 An ESP32-S3 Super Mini running esp-usb-bridge in CMSIS-DAP JTAG mode.
 
@@ -68,7 +92,7 @@ Verified: 269 KB master image and 795 KB remote A/B image flashed with 0 errors.
 
 If OpenOCD reports `CMD_INFO failed` or USB I/O errors, reset/replug the bridge and retry.
 
-## 2. MCU debug over SWD — Pico Debugprobe (CMSIS-DAP)
+## 3. MCU debug over SWD — Pico Debugprobe (CMSIS-DAP)
 
 Raspberry Pi Debugprobe firmware on a Pico; SWCLK = AGM pin 105, SWDIO = pin 106.
 
@@ -93,6 +117,7 @@ phys` of SRAM vectors and fabric registers.
 
 | Target | Interface | Probe | Path |
 |---|---|---|---|
+| FPGA configuration | JTAG | AGM USB download cable | `af --prg` (vendor path) |
 | FPGA configuration (SRAM) | JTAG | ESP32-S3 CMSIS-DAP | `svf design_sram.svf` |
 | FPGA/MCU flash | JTAG | ESP32-S3 CMSIS-DAP | `prg2tcl` page script |
 | MCU debug | SWD | Pico Debugprobe CMSIS-DAP | `openocd_pico_swd.cfg` |
