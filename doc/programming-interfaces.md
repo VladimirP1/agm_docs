@@ -49,14 +49,18 @@ Firmware changes from the stock bridge:
 - Flash with `idf.py -p /dev/ttyACM0 flash`; the bridge's magic baud (1200) returns it to
   the ROM USB-Serial-JTAG download port.
 
-Host side (OpenOCD with the CMSIS-DAP driver):
+Host side (OpenOCD with the CMSIS-DAP driver). The tested build is
+**v0.12.0-esp32-20251215**; the older **20240318** build fails on this bridge during the
+large configuration scan with `error submitting USB read: Input/Output Error` followed by
+`CMSIS-DAP command CMD_INFO failed`. Use the tested build, and reset/replug the bridge if
+CMD_INFO still fails:
 
 ```sh
 openocd -f openocd_dap_jtag.cfg \
   -c "init" -c "source design_sram.tcl" -c "shutdown"
 ```
 
-`openocd_dap_jtag.cfg`:
+`openocd_dap_jtag.cfg` is init-only (no `init`/`svf` inside):
 
 ```tcl
 adapter driver cmsis-dap
@@ -72,6 +76,11 @@ Convert the af programming script to TCL first:
 python3 tools/prg2tcl.py design_sram.prg design_sram.tcl
 python3 tools/prg2tcl.py design_master.prg design_master.tcl
 ```
+
+Large scripts take tens of seconds: a 4.4 Mbit SRAM configuration plus OpenOCD TCL overhead
+needs roughly 20–60 s on this bridge. Allow at least 120 s; a 20 s timeout kills a healthy
+run. If the adapter reports `CMD_INFO failed` or USB I/O errors, use the tested OpenOCD build
+above and reset/replug the bridge.
 
 Verified:
 
@@ -94,7 +103,8 @@ SWDIO = AGM pin 106, common ground.
 openocd -f tools/openocd_pico_swd.cfg -c "init" -c "halt" -c "reg pc" -c "shutdown"
 ```
 
-`openocd_pico_swd.cfg` creates the SWD DAP, a `cortex_m` target, and exposes GDB on 3333:
+`openocd_pico_swd.cfg` is init-only and creates the SWD DAP, a `cortex_m` target, and
+exposes GDB on 3333:
 
 ```tcl
 adapter driver cmsis-dap

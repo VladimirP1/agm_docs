@@ -38,8 +38,9 @@ commands below.
   `EP4CE15F23C8`.
 - **Python 3** for host tools; `pyserial` for `doc/rom_uart.py` CLI.
 - **arm-none-eabi-gcc** for MCU firmware.
-- **OpenOCD 0.12+** with the `cmsis-dap` driver for JTAG/SWD, or the AGM download cable for
-  `af --prg`.
+- **OpenOCD 0.12+** with the `cmsis-dap` driver for JTAG/SWD (tested ESP32-S3 bridge build:
+  `v0.12.0-esp32-20251215`; the 20240318 build fails `CMD_INFO` on large scans), or the AGM
+  download cable for `af --prg`.
 - Optional: `pyftdi` for `tools/svfplay.py` over FT232H.
 
 The flow does not assume fixed install paths. Point it at your copies:
@@ -94,9 +95,11 @@ openocd -f ../tools/openocd_dap_jtag.cfg \
   -c "init" -c "source blink_sram.tcl" -c "shutdown"
 ```
 
-`tools/openocd_dap_jtag.cfg` targets the ESP32-S3 CMSIS-DAP bridge; adapt `vid_pid` for your
-probe. See `doc/ag16kl144a-quartus-flow.md` for pin reservations, remote-update IP, and
-programming details.
+`tools/openocd_dap_jtag.cfg` is init-only and targets the ESP32-S3 CMSIS-DAP bridge; adapt
+`vid_pid` for your probe. Use the tested esp32 OpenOCD build `v0.12.0-esp32-20251215`; older
+esp32 builds fail `CMD_INFO` on large scans. The 4.4 Mbit TCL playback needs roughly 20–60 s,
+so allow at least 120 s. See `doc/ag16kl144a-quartus-flow.md` for pin reservations,
+remote-update IP, and programming details.
 
 ## Programming interfaces (tested)
 
