@@ -1,0 +1,59 @@
+Minimum hardware requirements:
+
+  x86 64bit Linux server
+  x86 32bit or 64bit Windows PC
+  Memory 1G or above
+  Cpu 1Ghz or above
+  Free disk space at least 1GB
+
+
+OS requirements:
+  
+  Linux kernal 2.9
+  Windows XP, Windows Vista, Windows 7 (32bit or 64bit version)
+
+
+Prerequisites:
+ 
+  For both Linux and Windows, install Altera QuartusII 11.1 or newer versions (32bit or 64bit).
+  Altera QuartusII requires having BOTH MaxII/V and Cyclone device library been installed.
+                                        ^^^^^^^     ^^^^^^^
+
+Install:
+  Run package installer is Supra-<version>-installer[32|64].
+  The <version> is release version id.
+  Follow instruction to finalize installation.
+
+
+Install license:
+  This product requires a license to run. The license can be either a trial license or an
+  official license.
+
+Trial license:
+  The trial license is time based and valid for the given trial period.
+
+  1) Start Supra.
+  2) Import license.
+     File -> Import license
+     Pick the valid trial file and import.
+     -> Import
+
+Official license:
+  The official license is time based and valid for the given server only.
+  
+  1) Start Supra.
+  2) Request license.
+     File -> Request license
+     Pick a request file name and request.
+     -> Request
+  3) Send genereted request file to license@alta-gate.com and wait for 
+     license to be created.
+  4) Once you recieved the license, import it.
+     File -> Import license
+     Pick the valid license file and import.
+     -> Import
+
+Re-install license after product upgrade:
+  Re-install or upgrade the product package will NOT overwrite existing imported license.
+  As long as you use provided installer to install the package, you do NOT need to re-import
+  license.

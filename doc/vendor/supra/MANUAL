@@ -1,0 +1,57 @@
+If the design has been compiled successfully on compatible MaxII or MaxV device on Altera QuartusII tool,
+it can be easily migrate from there.
+
+
+1. Select a compatible ALTA device
+
+   Select the ALTA device <device_id> that is compatible with given MaxII or MaxV device. Basically, it
+   requires that the number of pins must match.
+
+
+2. Prepare run directory
+
+   Create a run directory <run_dir>. For Windows, the <run_dir> shall not include any special character,
+   such as space character.
+
+
+3. Prepare original data
+
+   <from_dir>
+     Original quartus working directory with the design sucessfully compiled on compatible
+     MaxII or MaxV device. Make sure the correct device is chosen that is compatible (same pin count)
+     with the selected ALTA device.
+
+   <from_dir>/<design>.qpf
+     Under <from_dir> dirctory, start QuartusII tool and open <design>.qpf project. Make sure
+     the design has been successfully compiled.
+
+   <from_dir>/atom_netlists/<design>.qsf
+     Exported setting file.  Upon successful QuartusII compilation, select menu
+     "Assignments -> Export Assignments...", use default setting and click "OK" button.
+     A <design>.qsf file will be created under ./atom_netlists directory.
+
+
+4.  Run design
+
+   1) Start Supra
+   2) Migration setup
+      Tools -> Migrate
+      Fill in required information: target directory, from drectory, design and device.
+      -> Next
+   3) Run QuartusII
+      a) start QuartusII.
+      b) Load quartus.tcl in target directory.
+      c) Run loaded script.
+      d) Exit QuartusII
+   4) Back to Supra
+      -> Next
+   5) Migration run
+      A bitstream file for device programming is created as <design>.svf;
+      -> Finish
+
+   6) Program into device
+      Tools -> Program
+      Fill in required information: SVF file and dowloader cable type.
+      -> Program
+
+   * Check console screen for messages.

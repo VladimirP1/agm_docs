@@ -1,0 +1,76 @@
+********************************************************************************
+2017.09
+1. Project based design GUI
+  File -> Project -> New project
+  Create a new project. Specify project directory and project name. A project
+  file will created in the project directory and file name is project name
+  appended by `.proj' suffix (e.g. test.proj).
+
+  File -> Project -> Open project
+  Open a existing project (e.g. test.proj).
+  Need to open a project first in order to run migrate, compile and etc.
+  Project related properties and settings are stored inside the project file.
+
+  File -> Project -> Close project
+  Close the project.
+
+  File -> Recent projects
+  Shortcuts to open a recent created or opened project.
+
+********************************************************************************
+2017.03
+
+1. Alarm and pop-up message for long waiting run
+  File -> Settings
+  Elapse time : run eplapsed time threshold to trigger alarm and pop-up message.
+  Bell        : alarm sound selection, None means no alarm.
+  Popup message : pop-up message to notify.
+
+2. Blank migrate project setup
+  Tools -> Migrate
+  Select migrate from directory : Leave it empty to create a blank migrate project.
+
+3. Critial IO check
+  Tools -> Setup rule check
+  Critical Input IO/Critical Output IO : give warnings if those critical IOs do not use
+  fast_input_register/fast_output_register.
+
+4. Create IP
+  Tools -> Create IP -> Create Pll
+  Tools -> Create IP -> Create memory
+
+5. Compile flow
+  Tools -> Compile
+  Default/Full : full place and route.
+  Check : rule check only, without re-run place and route.
+  Route : route only, re-use previouse placement result.
+  Probe : probe internal signal.
+  Skip  : timing report only.
+
+  Use "Route" mode to try-your-luck, quickly re-route design to get better result.
+
+  Use "Probe" mode to debug design on board, quickly probe an internal signal to a
+  IO pin. "From" is to-be-probed pin or net name. "To" is probe-to IO pin name. If the
+  speicifed IO pin is in-use, probe will fail unless "Force" is checked.
+  Bit stream files created for probing are different from those from ordinary compile.
+  They are all attached with a "probe_" prefix.
+
+  Use "Skip" to re-run timing report only. This will not re-run place and route. 
+  Use "Check" to re-run rule check only. This will not re-run place and route. 
+
+********************************************************************************
+2017.12
+1. Batch mode
+  Run multiple compilations in serial or parallel to search for the best result.
+  The multiple runs will use random settings in various advanced features.
+
+  At "Migrate" or "Compile" page, select "Batch mode". "Batch count" is number of
+  total compilations, default is 6. "Parallel jobs" is number of jobs to run in
+  parallel, default is 1.
+
+  The compilation results are summarized in bc_summary.txt file. The results are stored
+  in bc_results/ directory. Each compilation run is correspondent to id 0, 1, and etc.
+
+  To compile in traditional single run mode, deselect "Batch mode".
+
+  

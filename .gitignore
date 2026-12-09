@@ -1,0 +1,74 @@
+# tool environment
+.venv/
+__pycache__/
+*.pyc
+
+# separate project / nested repository
+esp-usb-bridge/
+
+# build directories and reports
+build/
+db/
+incremental_db/
+simulation/
+quartus_logs/
+alta_db/
+alta_logs/
+*.log
+*.rpt
+*.asf
+*.qdf
+*.qws
+*.qsf
+*.qpf
+*.o
+*.d
+
+# generated bitstreams, images, programming scripts
+*.svf
+*.prg
+*.bin
+*.rbf
+*.vo
+*.vqm
+*.sof
+*.pof
+*.elf
+*.img
+
+# generated flow scripts (af --setup / --prepare)
+af_*.tcl
+af_prepare.sdc
+
+# generated netlists
+*_routed.v
+
+# generated PLL wrapper/IP (regenerate with generate_pll)
+pll1.v
+pll1.ip
+
+# prg2tcl playback scripts
+tools/flash.tcl
+tools/flash_verify.tcl
+tools/flash_fpga.tcl
+tools/flash_gpio_fpga.tcl
+tools/flash_ub.tcl
+tools/flash_mcu.tcl
+tools/flash_test.tcl
+tools/flash_uartclk.tcl
+tools/flash_gpio_mcu.tcl
+tools/restore_fpga.tcl
+tools/restore_mcu.tcl
+ruip_verify/boot_flash.tcl
+ruip_verify/ruip_a_sram.tcl
+
+# extracted text duplicates of PDFs
+doc/dma-pl080.txt
+doc/uart-pl011.txt
+doc/mcu-m3.txt
+
+# throwaway UART capture helpers
+ruip_verify/reader*.py
+
+# harness advisor config
+WATCHDOG.yml

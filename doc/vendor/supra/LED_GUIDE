@@ -1,0 +1,62 @@
+1. PHY
+
+The PHY chip most customers use have delayed clock, which means data and clock are edge aligned for
+TX, and center aligned for RX.
+
+a) TX:
+Most customers only use DDIO_OUT for data. Must use DDIO_OUT for both clock and data. This ensures
+that data and clocks are aligned.
+
+b) RX:
+*Add 'set pa_io_edit_level 2' in af_run.tcl. This will fix DDIO_IN registers at the boundary.
+Add 'set_instance_assignment -name IN_DATA_DELAY -to p*rxd* 3'b110 -extension' in .asf file.
+Replace p*rxd* to include all rx data inputs (4 data + 1 ctrl pins per PHY)
+
+With the above settings, no SDC is required for input/output delay
+
+
+2. SDRAM
+
+a) Output side:
+Add following SDC into .sdc.
+
+set sdr_src_pin {mclk_inst|altpll_component|auto_generated|pll1|clk[2]}
+set sdr_clk sdrclk_output
+set sdr_ctrl_data {sdramcs sdramba* sdramcas sdramras sdramwe sdramadd* sdramdatam*}
+
+create_generated_clock -name $sdr_clk -source [get_pins $sdr_src_pin] [get_ports $sdr_clk]
+set_output_delay -clock $sdr_clk -max 1.5 [get_ports $sdr_ctrl_data]
+set_output_delay -clock $sdr_clk -min -1  [get_ports $sdr_ctrl_data]
+
+The sdr_clk is the output clock going to SDRAM. No phase shift is needed. Note that customer often has
+some phase shift in their Altera design.
+Replace mclk_inst|altpll_component|auto_generated|pll1|clk[2] with actual sdr_clk clock source pin. 
+Replace sdram* with actual sdram control and data ports.
+
+For 16bit SDRAM, add above SDC settings for each group of SDRAM clock and control/data.
+
+b) Input side:
+Make sure there is an extra layer of pipeline from data input ports. Use FAST_INPUT_REGISTER on
+these data ports to fix cache registers to input IOs.
+
+No SDC is required.
+
+3. PLL
+
+If PLL lock is used, be aware that the lock signal may already be high when entering user mode. So if it
+is used a active low reset, the user design would not be reset correctly. To prevent PLL from locking
+during configuration, use this code in Verilog:
+
+reg reset_init /* synthesis syn_preserve = 1*/;
+always @ (posedge inclk)
+  reset_init <= 1'b1;
+PLL inst (
+  .inclk(inclk),
+  .areset(!reset_init),
+  .pfdena(reset_init),
+  ....
+);
+
+4. Flash pins
+If the design uses the config flash in user mode, make sure all 4 SPI pins are set to "Use as regular
+I/O" in Quartus.

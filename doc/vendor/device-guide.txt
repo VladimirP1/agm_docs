@@ -1,0 +1,757 @@
+AG10K/16K FPGA 设计 参考
+1. PLL
+
+AG10K FPGA 工程
+如 果 在 编译 时 出
+
+现 “Error: Please use a live signal to reset PLL” 错
+误 信 息。
+
+设计 |FPF需要 在 系统 启动 后做 个 PLL 复位 ,可 以 参考 下 面 Verilog 代码 ,这 里 需要 PLLIP 的 areset
+
+或 pfdena 引出 ，用 PLL 的 输入 时 钟 触发 计数 器 输出 来 控制 复位 信号 。
+reg [5:0] reset init = 6'b0 /* synthesis syn_preserve = 1*/;
+wire init = reset_init[5];
+
+always @ (posedge inclk) begin
+if (linit) begin
+reset_init <= reset_init + 1'b1;
+end
+end
+
+PLL inst(
+.inclk(inclk),
+.areset(linit)，
+.pfdenalinit)，
+
+);
+
+注意 : 在 DateCode 2234 日
+期 之 后 的AG10K 芯片 可 以 不 加 入 复位 控制 ，可 以 使 用 2023 年 新
+版 本 Supra 设计 ， 提 示 信 息 只 是 warning， 可 以 忽略 。 原 设计 有 复位 的 话 也 不 影响 运行 。
+
+2. Flash 管 脚
+
+如 果 在 设计 中 对 配置 FLASH 进行 读 写 ，则 要 在 Quartus ll 中 把4 个 SPl 配置
+管 脚 设置 为“Use
+as regular |/O”。
+3. VccINT
+
+利用 率 较 高 ，或 者 设计 时 序 要 求 高 ， 建 议 把 1.2V 的 VccINT 电压 ，升高到
+如 果 FPGA 的 资源
+正常
+电压
+范围 的 1.25V， 会
+有 效 提高 FPGA 性 能 和 稳定性。
+4. FLASH
+
+编程 文件
+
+第 三 方 FLASH 编程
+器 烧 写 。如
+离线 单铬 烧写 配置 用 SPI FLASH， 使 用XXX_master.bin， 可 通过
+
+使 月日 其 它兼 容 Altera POF 文件
+的 烧 写 工具 ，需 注意 Altera 文件 MSB-LSB 为 反 向 ，需 倒置
+后才
+可 正确
+烧 写。
+
+1/9
+
+5. As 口 在 线 烧 写 FLASH
+如 果 使 用 USB-Blaster 通过 As 接口 在 线 烧 写 配置 用SPI FLASH， 由 于 AG10K 的 DCLK、nCSO、
+ASDO 管 脚 并 未 输出三 态 ,因此
+需 分 别 串 接 1KQ 电阻 ,使 得 USB-Blaster 驱动 能 力 高 过这 些 管
+脚 的 输出能 力 ，且 DCLK 时 钟 降低 频率 ，即 可 实现 正常 烧 写 和 配置 。
+建议 FPGA 采用 JTAG 接口 ， 则 可 直接 通过 Supra 软件 烧 写 XXX_masterprg 文件 到 SPI FLASH
+中 ， 无 需 通 过 As 接口 。
+注意 : 在 DateCode 2234 日 期 之 后的AG10K 芯片 没有 以 上 问题 ，可 以 不 串 接 电阻 ， 和 Altera
+兼容 型号 电路 一致 。
+6. CLK
+
+输入 管 脚
+
+CLK 专用 输入 管 脚 , 没有 内 部 上 拉 电阻 ,所 以 在 悬空 没有 输入 状态 时 , 会 得 到 0 的 电 平 数据 。
+这 和 Altera EP4C 的 高 电 平 结果
+不 同 。 如 果 正 常输入 时 钟 或 信号 驱动
+
+7. Latch
+
+， 则 没有 影响 。
+
+锁 存器
+
+支持 latch,
+
+但 建议
+设计 中 不 用 latch, 异步
+
+电路 时 序 不 容易 分 析 操 作 ， 建 议 不 使 用 。
+
+8.Conf_done
+
+所 有 fpga 逻辑 功能 必须
+发 生 在 fpga 配置
+
+完成 之后 (conf_done 为高)。
+
+9. 除 法 器
+如 设计 中 使 用 了 除法 器 , 需 对 除法 器 的 路 径 设 置multicycle。 除法 器 的 latency 即 为multicycle
+的
+时 钟 数 。如 无 法 满足 timing， 建 议 增加 除法器 的 latency。
+
+10. 烧 写 文件 压缩
+AG10K/16K 支持 As 模式
+的 烧 写 文件 压缩 ，以 减少 存储 空间 。但 不 同 设计 压缩 出 的 文件
+大小
+不 一 ，如 需 统 一 文件 存储 空间 ， 可 选 非 压缩
+方式 。
+AG10K 不 支持 Ps 模式
+的 烧 写 文件 压缩 。原 Quartusll 设计
+里 如 果 选 了压缩 ,产生
+的 编程 文件
+则 无 法 正常运行 ，请 取消 设置 ;或 者 在AGM 项 目 中 的 DesignName.asf
+set_global
+
+中加 入:
+
+assignment -name ON_CHIP_BITSTREAM_DECOMPRESSION OFF
+
+AG16K 支持 PS 压缩 。
+11. 3.3V 10
+软件
+中 要 按 实 际 10 电压 正确 设置
+
+。Quartus | 中 对 IO standard
+
+的 默认 为 2.5V，
+
+如 果实
+际 采用
+
+3.3V， 需 要 修改 I0 默认 值 为3.3V。
+AG10K/16K SDE176, 由 于 内 部 SDRAM 为 3.3V, VCCIO 必须 使 用 3.3V，, 软件 中 也 要 设置 正确 。
+
+12. 电源
+上电 顺 序
+3.3V VCCIO 电源
+应 不 晚 于 VCCINT 1.2V 和 2.5V 上 电 ， 这 样 保证 FPGA 在 启动 配置 前 ，使得 配
+置 FLASH (3.3V) 启动 完成 ，从 而 避免 上 电 配 置 失败。
+13. PLL 时 钟 输出
+
+为 了避免
+时 钟 域skew 或 jitter， 如 果 需 要 同 频 率 同相位 的 时 钟 驱 动 不 同 功能 ， 尽 可 能 合并成
+同一
+个
+时 钟 进行 处 理 ，不 要 采用 多 个 同样 的 输出 时 钟 这 种 方式 ，避 免 跨 时 钟 域 的情况 出 现 。
+
+2/9
+
+不 同 频 的 时 钟 ，尽 可 能采用 RAM 或 者 FIFO 交互
+证 时钟 采 样 在 数据 中 间 位置 。
+
+，如 果 寄 存 器 直接 交互 ，尽 可 能通过
+设计 保
+
+14. 逻辑 资源 优化
+当 逻 辑 资源 比较 紧张 时 ， 推 荐将 同步 复位 改 为 异步 复位 ，可 以 节省 一 定 的 逻辑 资源 ;
+15. MSEL 配置 模式 选择
+MSEL[0..2]在 As 模式 连接 为 010
+串 接 电阻 。
+
+或 101,， PS 模式 为 000。
+
+16. 在 线 调试 功能
+在 DateCode 2234 日
+期 之 后 的AG10K 心
+后 可 使 用 ，同 AG16K。
+
+管 脚 要 直接连接 VcC
+
+或 GND， 不 用
+
+片 已 支持 Quartus I| 中 的 Signal Tap 功能 ，编
+译烧 录
+
+3/9
+
+AG10KL144H
+AG10KL144H 为 AG10KL144
+
+升级
+
+(AG16KL144A)
+
+转换 注意 事项
+
+型 号 ， 封 装 管 脚 兼容 〈 同 样 兼容 EP4CE10E22)。
+
+人性 能 更
+
+优 ， 增 加 部 分 功能 特性 。内 部 与AG16K 一 致。
+片 丝印 : 根据 不 同 批 次 ，有 2 种 ， 均 为 正确 标识 :
+号 标识 为AG10KL144H
+型
+日 期 编码 (DATE CODE) 后 加 H， 如 2302-H，
+最 新 型 号标识 为AG16KL144A
+
+型 号标识仍 为AG10KL144
+
+原 AG10KL144 设计 替换 为144H， 需 要 注意 以 下 事项 。
+1. Supra 原 工 程 需要 重新 编译 ，Device 选择 AG10KL144H， 其 它 设置
+可 以 不 变。
+2. AG10KL144 PLLIP 的 复位 控制 可 以 省 去 ，如 已 加 入 也 可 正常使 用。
+(参考
+上 节 1.PLL)
+AS 口烧 写 FLASH 用 XXX_master_as.prg 文件
+(参考上节 5. As 口 在 线 烧 写 FLASH )
+
+，SPI 端口
+不 需 串接 电阻 。
+
+PS 烧 写可 以 支持 数据 文件 的 压缩 。
+《参考上节 10. 烧 写 文件
+压缩 )
+原 AG10KL144 的 Dual-Boot IP (alta_boot〉
+
+需 要 用 Remote-Upgrade IP (alta_remote)
+
+代 ， 功 能 更强大 ，有 具体
+可 以 参考 Manual_remote.pdf 文档 。
+原 AG10KL144 的 MCU IP (alta_mcu) 需要 用 (alta_mcu_m3)
+
+如 果 原 AG10KL144 设计 MSEL[0..2]
+串 接 了 电阻 到 VCC
+
+替代 。
+或 GND， 请 改 为 0 欧
+或 直 连 ，否 则
+
+可
+能 会 导致 Supra 烧 录 FLASH 错误 。
+
+(参考上节 15. MSEL 配置 模式 选择 )
+
+新 增 支持 Quartus ll中 的 Signal Tap 功能 ，编 译 烧录 后 可 使 用 。
+
+4/9
+
+蔡
+
+AG10KL144H
+
+如 何 升级使 用16K LEs
+
+AG10KL144H 为 AG10KL144 管 脚 兼容 型 号 ，但 实际 逻辑 资源 可 以 达到 16K LEs， 也 可 使
+AG16K IP。 如 果 仅 用 10K， 可 以 遵循 原 兼 容 型号 设计 转换 流程 (参考 Manual_supra.pdf)，
+即 采 用 Quartus 的 EP4CE10E22 工程
+来 转换 ，只 是 Supra 内 型 号选择 AG10KL144H。
+如 果 希 望 用到 16K LEs， 需 要 采用 非 兼 容 型 号的 prepare 设计 流程 ，类 似 AG10K/16K
+SDE176 系列
+
+@
+
+。Supra 里 选择 AG16KL144A 这 个 新 型 号 。
+
+软件 开发
+
+流程 (Compatible 模式 )
+
+。 管 脚 位 置 分 配 可 先 清空 。
+先 用 Quartus 基于 Cyclone IV EP4CE15F23 为 基础 完成 原始 设计
+新 建 一 个 文本 格式 的 管 脚 分 配 文件 ， 命 名 为<design>.ve。 编 辑 ve 文件加入 FPGA 的 IO
+位 置 设置 ，这 里 需要 参考 AG10KL144 的 管 脚 位 置 ，ve 文件 格式 如 下 《〈管 脚 设计 名 称 + 空格+
+封装
+管 脚 名 称 )， 例如:
+rst
+
+PIN_24
+
+clk
+
+PIN_23
+
+led[0]
+
+PIN_31
+
+led[1]
+
+PIN_32
+
+新 建 一 空目 录 作 为AG16KL144A 的 项目 目 录 。 打开 AGM Supra 软件 ,在 此目录
+中 新 建工
+程 。执 行Tools-Prepare。 选 择 原 Quartus1l 项 目 目录 ，Device 选 AG16KL144A， 并 选择 编辑 好
+的 ve 文件 后 ，点 击 Run。 正 确 运 行 后会 生成 af_prepare.tcl 等 文件 。
+.5
+Edit
+
+着
+
+园 司 轩
+
+Prepare 固
+
+疯 |28S
+
+站
+
+外 |六
+
+和 面和
+
+和
+
+和 |C
+
+疾
+
+»
+
+|
+
+Select original working directory
+[FE
+
+Select
+
+ED H
+
+Browse
+
+timing derate sdc
+
+Hone
+
+ee
+
+Select device
+AG16HKL144具
+
+et
+
+Select ve file
+
+了 :7
+
+ED_H/pin. ve
+
+Browse
+
+Reset
+
+打开 原 Quartus 项
+
+Cancel
+
+目 ，通 过 Tools-Tcl Scripts 运行 af_prepare.tcl
+
+容 导 入 到 EP4CE15 对 应 的 管 脚 分 配 ，并 继续 执行
+录 以 及 综合后 的 vo 等 文件 。
+
+5/9
+
+脚本 文件 ，会 把 ve 的 内
+中 生成 Simulation 目
+编译 过 程 ,在 项 目目录
+
+打开 AGM Supra 软件 ，执 行Tools-Migrate。Target directory 默认
+为 当前
+工程 目录 ，From
+directory 为 原 EP4CE15 的 工程 目录 。Input design name， 可 以 从 下 拉 框 中 直接 选取 。Device
+
+为 AG16KL144A，
+
+同 样 选择 ve 文件 。
+
+File Edit
+
+Tools
+
+View
+
+Help
+
+je
+Frepare 加
+
+Msrate 回
+
+Select
+
+directory
+
+target
+
+»
+
+|
+
+EE
+
+T_H/aam
+
+Browse
+
+J
+
+Select migrate from directory
+[5
+
+px
+
+Browse
+
+Input desigr name
+1_top
+Select device
+FS 6FL144A
+
+号 |
+
+Select ve file
+[x:
+
+)HApin. ve
+
+Browse
+
+|
+
+Browse
+
+|
+
+Select IP file(s)
+|
+
+|
+
+—Select mode
+
+Backward compatible 三
+
+人 Compatible
+
+© Synplicity
+
+© Jative
+
+wm [ae
+点 击 Next， 参 考 页 面 说明OR 上 面 的 部分 (确认
+前 面 已 运行 过af_prepare:tcl)
+击 Next。
+Ele
+
+Edit
+
+Tools
+
+View
+
+Help
+
+|和
+
+|F
+
+Frepare回
+
+wgate回 |
+
+CS
+
+六
+
+| 和虽 笑
+
+. Make sure your have loaded af prepare. tel and compiled project
+flvringled
+top. gpf in directory 5 IO
+.Please proceed to next.
+
+徊| 加
+
+下
+
+0OR
+.
+.
+.
+六
+加
+和
+一.
+
+Start guartus in target directory 了 /加
+3
+p=
+em
+Dpen project flvringled
+rop gpf
+Load and run TCL script ef guartus. tc 了 (Toosl -> Tel] Seripts...).
+When finished, come back and proceed to next.
+
+6/9
+
+>»
+
+即 直接 点
+
+下 面 进入 编译 界面 中 ，可 设置 编译 参数 ， 或 直接 采用 默认 设置 。
+5Eile Edit
+
+Tools
+
+上各
+
+View
+
+Help
+
+是 四 有 |
+
+Prepare 国
+
+SO
+
+的 |完 四 人 各 名 | 多
+
+>
+
+Migrate [x| |
+
+Compile to generate programming file.
+
+[CE
+Desi gr
+
+flvringled
+rtop |levice
+
+|AGIOKLI44A
+
+|Result
+
+|floringled
+top. srf
+
+-T Batch mode
+Advanced features
+Retry count
+
+[efait
+
+Fit flow
+
+[tining nore
+
+Effort level
+Useful skew
+
+了 | Radnom seed
+|
+
+点 击 Finish，
+配置
+烧 写 文件 。
+
+|
+
+[stril
+
+zx|
+
+[highest
+|
+
+old fix
+
+jnetaat
+
+zl
+
+basic
+
+VUseful skew scope
+
+[netaat
+
+|
+
+v|
+
+Driginal placement 三
+
+Compatible
+
+Compile flow
+
+Jefault
+
+了]
+
+Target timing
+
+[Default
+
+|
+
+Prev
+
+|
+
+Fit target
+
+out. sde format [VY
+
+Timing tuning
+
+Jrefault
+
+=]
+
+了|
+
+|
+
+进 入 编译过 程 ，在 Console 窗口 可 查看 编译 信息 log。 成 功 编译后 ， 即 生成
+
+提示 : 如 需 继 续 修改 原 设计 代码 (不 改变 管 脚 )，由 于 af_prepare.tcl 已 把 管 脚 设置好，
+可 直接 在 原 Quartus 工程 中修改 代码 并 完全 编译 。 然 后在 Supra 中 执行 Tools-Compile， 即 上
+面 最 后 一 步 界面 ，点 击 Run 完成
+最 终 编译 。
+
+7/9
+
+AG10K/16K FPGA 特性
+对 照表
+
+10K
+
+16K
+
+16K
+
+EP4CE10E22
+
+EP4CE15F17
+
+EP4CE10E22
+无
+
+EP4CE10F17
+
+无
+
+管脚 兼容
+A
+管 脚 兼容
+
+管 脚 不 兼容
+
+Migrate SI
+流 程| ” 人 S
+
+Prepare 流程
+
+Migrate 流程
+ee
+
+站
+
+j ve 文件
+
+|
+
+管 脚 兼容
+Migrate UIL
+流程
+
+Prepare 流程
+
+不 文持
+支持
+
+支持
+
+(2234 前 不 支持 )
+
+文持
+
+alta_boot
+
+alta_remote
+
+alta_mcu
+
+alta_mcu_m3
+
+8/9
+
+管
+脚 不 兼容
+i
+
+| 0 、
+
+Prepare 流程
+
+AG10K FPGA 版
+本更 新
+AG10K FPGA〈 包 括 L144，F256，SDE176 不 同 封装 ) 生产 日期 在 2234 之 后 为 新 版本 器 件 ，
+已 改进 旧版 本的 几 个 问题 ,参见下 表 。旧版 本原 代 码 或 烧 录 文件 可 正常 使用, 没有 影响 。Supra
+开发 软件 请 更 新 到 最 新 版本。
+AG10KL144 / AG10KF256 / AG10KSDE176
+
+新 版 本 Supra
+
+不 会 报错 ;
+
+Ew 瘟
+
+7 Ei 将
+
+多 次 重启 后 停止
+
+无 限重启
+
+c 秆 失败
+后 无 限 重启 , 直到
+cL秆 成 功 。
+
+引尖
+
+3折中
+
+FPGA 和 FLASH 直 连 ,通过
+
+支持
+
+Quartus 里 加 入 SignalTap，
+Supra 编译
+完 烧 录 后 ，回 至 二
+Quartus 调试 。
+
+不 支持
+
+原 设计
+里 有 复位 也 不 影响 。
+
+间 的 USB Blaster 接口
+
+烧录 。
+
+直接 调用 alta_mcu IP, 不 用
+引 Ei 将
+
+Ew 瘟
+
+以 前 的 mcu_ini_cfg.v 初始
+
+化 控制 程序 。
+
+9/9
+
+

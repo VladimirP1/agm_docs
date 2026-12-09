@@ -1,0 +1,9 @@
+clk PIN_23
+led PIN_144
+uartTx PIN_32
+swclk PIN_105
+swdio PIN_106
+flashCs PIN_8
+flashCk PIN_12
+flashD0 PIN_6
+flashD1 PIN_13

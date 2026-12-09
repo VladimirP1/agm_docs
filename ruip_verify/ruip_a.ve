@@ -1,0 +1,3 @@
+clk PIN_23
+uart_tx PIN_34
+led PIN_144
